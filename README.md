@@ -52,7 +52,7 @@ eksctl version
 
 ---
 
-## 🚀 **1. Deploy the 2048 Game**
+## 🚀 **Deploy the 2048 Game**
 
 - Active EKS cluster
   eksctl create cluster --name demo-testing-cluster --region ap-south-1 --fargate
@@ -63,22 +63,13 @@ eksctl create fargateprofile \
     --name alb-sample-app \
     --namespace game-2048
 
-  eksctl create nodegroupprofile \
-    --cluster demo-testing-cluster \
-    --region ap-south-1 \
-    --name alb-sample-app \
-    --namespace game-2048
-    --nodegroup-name workers \
-    --nodesmin 2 \
-    --nodesmax 4
-
 - manifest
 kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v2.5.4/docs/examples/2048/2048_full.yaml
 - config file
   
 aws eks update-kubeconfig --name demo-testing-cluster --region ap-south-1 
 
-## 🔍 **2. Verify Deployment**
+## 🔍 **Verify Deployment**
 
 ### Pods
 <img width="1338" height="586" alt="pods" src="https://github.com/user-attachments/assets/4b8264a8-a707-4c8d-8b48-18d507c12f08" />
@@ -162,9 +153,9 @@ ingress-2048   alb     *                 80      2m
 <img width="542" height="47" alt="ingress" src="https://github.com/user-attachments/assets/2da72f17-69b3-4416-8d7c-9933fbe876a2" />
 
 ---
-## 🔧 **4. AWS Load Balancer Controller Requirements**
+## 🔧 **AWS Load Balancer Controller Requirements**
 
-### ✔ IAM Policy
+###✔IAM Policy
 
 - Attach the official AWS policy:
 
@@ -225,7 +216,7 @@ You should see the 2048 game UI.
 
 
 
-## 🧹 **Cleanup**
+##🧹**Cleanup**
 
 Delete the EKS cluster:
 
