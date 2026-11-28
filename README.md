@@ -12,7 +12,7 @@ This project demonstrates how to deploy a containerized web application (the cla
 - **Amazon EKS Cluster**  
 - **AWS Load Balancer Controller** (Helm)  
 - **IAM Role + Policy** for ALB controller  
-- **Fargate Profile** 
+- **Fargate Profile / Nodegroup Profile** 
 - **2048 Deployment** (5 replicas)  
 - **Kubernetes Service** (NodePort)  
 - **Ingress** with `alb` ingress class  
@@ -63,6 +63,15 @@ eksctl create fargateprofile \
     --name alb-sample-app \
     --namespace game-2048
 
+  eksctl create nodegroupprofile \
+    --cluster demo-testing-cluster \
+    --region ap-south-1 \
+    --name alb-sample-app \
+    --namespace game-2048
+    --nodegroup-name workers \
+    --nodesmin 2 \
+    --nodesmax 4
+
 - manifest
 kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v2.5.4/docs/examples/2048/2048_full.yaml
 - config file
@@ -74,22 +83,78 @@ aws eks update-kubeconfig --name demo-testing-cluster --region ap-south-1
 ### Pods
 <img width="1338" height="586" alt="pods" src="https://github.com/user-attachments/assets/4b8264a8-a707-4c8d-8b48-18d507c12f08" />
 
-```bash
+```
 kubectl get pods -n game-2048
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: game-2048
+  name: deployment-2048
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: app-2048
+  replicas: 5
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: app-2048
+    spec:
+      containers:
+      - image: public.ecr.aws/l6m2t8p7/docker-2048:latest
+        imagePullPolicy: Always
+        name: app-2048
+        ports:
+        - containerPort: 80
 ```
 ### Service
 
-```bash
+```
 kubectl get svc -n game-2048
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: game-2048
+  name: service-2048
+spec:
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: app-2048
 ```
 ### Ingress
 
-```bash
-kubectl get ingress -n game-2048
 ```
+kubectl get ingress -n game-2048
 
-Expected:
-
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  namespace: game-2048
+  name: ingress-2048
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: service-2048
+              port:
+                number: 80
+```
 ```
 NAME           CLASS   HOSTS   ADDRESS   PORTS   AGE
 ingress-2048   alb     *                 80      2m
