@@ -1,6 +1,6 @@
 
 
-# 📘 **Amazon EKS 2048 Game Deployment using AWS Load Balancer Controller**
+# 📘 **EKS 2048 Game Deployment**
 
 This project demonstrates how to deploy a containerized web application (the classic **2048 game**) on **Amazon EKS**, expose it using **Kubernetes Ingress**, and automatically provision an **AWS Application Load Balancer (ALB)** using the **AWS Load Balancer Controller**.
 ---
@@ -207,7 +207,7 @@ helm install aws-load-balancer-controller eks/aws-load-balancer-controller -n ku
 
 
 
-You should see the 2048 game UI.
+2048 game UI.
 
 
 
